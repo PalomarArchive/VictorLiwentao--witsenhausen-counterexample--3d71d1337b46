@@ -1,0 +1,464 @@
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt,reqno,oneside]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,mathtools,amssymb,booktabs,xcolor}
+\usepackage[letterpaper,textwidth=6.12in,textheight=8.59in,headheight=14pt,headsep=.24in,centering]{geometry}
+\usepackage{tikz}
+\definecolor{ink}{HTML}{174968}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={Inverse thresholds for Witsenhausen's counterexample},pdfauthor={Wentao Li and ChatGPT (OpenAI)}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{1.3em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\renewcommand{\paragraph}[1]{\subsubsection*{#1}}
+\widowpenalty=10000
+\clubpenalty=10000
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\J}{\mathcal J}
+\newcommand{\C}{\mathcal C}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\mmse}{mmse}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\leanref}[3]{\href{https://github.com/VictorLiwentao/math/blob/d5aed056e3a666b7eca6dfe95c570138e0aa367b/lean/SolvedProblems/Witsenhausen#1.lean\#L#2}{\texttt{#3}}}
+\begin{document}
+\title[Inverse thresholds for two controllers]{Inverse thresholds for Witsenhausen's counterexample}
+\author{Wentao Li}
+\author[ChatGPT (OpenAI)]{ChatGPT (OpenAI)}
+\date{Original draft December 11, 2026 \enspace$\cdot$\enspace Revised December 12, 2026}
+\begin{abstract}
+For every positive cost coefficient and initial variance in Witsenhausen's scalar Gaussian problem, we express the minimum cost as a limit of rational numbers with an explicit error bound. A second limit selects a globally optimal pair of controllers even when several pairs tie. The construction uses the inverse of the first controller's output map. On a window of radius $R$ this threshold follows a single analytic function interspersed with constant intervals, with $O(1+R^2)$ pieces in total. A finite list of rounded thresholds covers every optimum. Near-minimal cost alone cannot select a policy at a tie, so we require agreement across successive windows. We formalize the value estimates, selection and characterization of all minimizers in Lean.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+In Witsenhausen's problem~\cite{W}, a controller may pay to move a random state so that a second controller can infer it more accurately from a noisy observation. The first action changes both the state and the information available for the second decision. In particular, a small change in the input may cause the first controller to jump across an interval of actions.
+
+We ask how many such intervals can occur in a bounded window, and how much information is needed to describe a policy with a prescribed excess cost. Our approach is to approximate the input at which the encoder passes a given action. Every jump of the encoder becomes a constant interval of this inverse threshold. The resulting representation also lets us evaluate the cost without solving for any jump locations in the input variable.
+
+\subsection{The problem}
+Let $S,N$ be independent standard normal variables, and write $\phi,\Phi$ for the standard normal density and distribution function. The initial state is $X=\sigma S$. Put $Y=f(S)$ and $Z=Y+N$. The controls and cost are
+\begin{gather}
+ u_1(x)= f(x/\sigma)-x,\qquad u_2(z)=-g(z), \label{controls}\\
+ J(f,g)=\lambda\E(f(S)-\sigma S)^2+\E(f(S)-g(f(S)+N))^2. \label{cost}
+\end{gather}
+We take $\lambda,\sigma>0$ and allow all Borel measurable policies. Expectations of nonnegative costs may be infinite. We identify first policies that agree almost surely under the initial law and second policies that agree Lebesgue almost everywhere. The observation has a strictly positive density for every encoder. We use $\lambda$ for the actual coefficient, often denoted by $k^2$. For $\sigma=0$ the two zero controls give value zero. Our question is to find the global minimum $V$ and the controls attaining it \cite{W}.
+
+For any square-integrable $Y=f(S)$ the best decoder is
+\begin{equation}\label{bayes}
+ g_f(z)=\frac{\E[Y e^{-(z-Y)^2/2}]}{\E[e^{-(z-Y)^2/2}]} .
+\end{equation}
+Write $\J(f)=J(f,g_f)$ and $V=\inf_f\J(f)$. Throughout, $B\ge2$ is an integer with $B^{-1}\le\lambda,\sigma\le B$. This includes every positive parameter pair. Constants in $O_B(\cdot)$ may depend on this box.
+
+\subsection{The value and the policies}
+Our search is over nondecreasing piecewise-polynomial functions $a$ on finite intervals $[-R,R]$. A threshold $a$ specifies an encoder by
+\[
+          f_a(s)=-R+\int_{-R}^R \ind_{\{a(t)<s\}}\dd t .
+\]
+Thus the search uses only bounded encoders at finite stages. The radius tends to infinity.
+
+\begin{theorem}[Value and selection]\label{main}
+Fix $\lambda,\sigma>0$ and any box $B$ as above. At each level $n\ge 1$ put $\tau_n=2^{-(n+B+10)^2}$. Fix any ordering of the complete finite list in Section~\ref{list} and any allowed rational approximations in Section~\ref{scoring}.
+\begin{enumerate}
+\item \emph{Value and finite policies.} If $v_n$ is the least rational score at level $n$, then
+\begin{equation}\label{headlinevalue}
+ v_n-2\tau_n^{16}\le V\le v_n+\tau_n^{16},\qquad V=\lim_{n\to\infty}v_n .
+\end{equation}
+For an integer $p\ge1$, at $n=\lceil\sqrt p\rceil$ the interval has width at most $2^{-p}$. Any word of minimum score yields an encoder with an $O_B(p^2)$-bit description and a finite decoder given by \eqref{finite-decoder}. Together their cost is at most $V+2^{-p}$.
+\item \emph{Selection.} The finite comparisons in Section~\ref{tree} specify a sequence of thresholds $\widehat b_n$ converging locally uniformly to $b_*$. The pair
+\begin{equation}\label{selection}
+ f_*(s)=\sup\{t\in\R:b_*(t)\le s\},\qquad g_*=g_{f_*}
+\end{equation}
+attains $V$. The finite encoders converge almost surely and in $L^2$, and their conditional mean decoders converge locally uniformly. Each infinite path gives an optimal pair, and every optimal pair arises this way up to null sets.
+\end{enumerate}
+For real parameters the finite comparisons use rational approximations at the precisions specified in Lemma~\ref{score}. If the optimizer is unique, the threshold can be certified to any desired accuracy on a prescribed compact interval by a terminating search.
+\end{theorem}
+
+There are two different convergence statements here. To bound the minimum cost one can stop at an explicit level by \eqref{headlinevalue}. Identifying a particular optimal pair requires choices that remain consistent as the level increases. Theorem~\ref{main} gives the whole sequence, including what to do when different finite searches favor different minimizers. When several optima tie, it gives no bound on when a given initial sequence of choices becomes permanent.
+
+The selected pair may depend on the ordering and rounding choices. The value and the set of optimal pairs are independent of both. Section~\ref{formal} describes precisely what the Lean proof verifies.
+
+\subsection{The main argument}
+Temporarily fix an optimal decoder. The first controller minimizes a function of the form $H(t)-st$, where $t$ is the action level and $s$ is the observed standard normal input. There are two reasons this representation is useful.
+First, the derivative of the greatest convex minorant of $H$ gives the inverse threshold. Where the action jumps, the minorant follows a chord with slope equal to the input at the jump (Figure~\ref{fig:chord}). Second, Gaussian smoothing makes $H$ entire. Each skipped interval requires negative curvature, and Jensen's formula bounds the number of curvature changes. This yields Lemma~\ref{count}.
+
+The search itself needs no optimal decoder. It enumerates a common polynomial, intervals and constant levels. Proposition~\ref{cover} controls encoder error by the area between inverse graphs, even at jumps. Sections~\ref{scoring} and~\ref{tree} use these thresholds to score candidates and select a limit.
+
+\subsection{Previous results}
+Wu and Verd\'u~\cite{WV} developed the transport formulation and proved that the encoder admits a real analytic left inverse. In our notation $H'$ agrees with the input on attained actions. Our threshold $b$ fills skipped intervals with constants, so it need not be analytic across their endpoints. This distinction is essential in the approximation argument.
+
+Gnecco and Sanguineti~\cite{GS} studied errors of suboptimal strategies. Saldi, Y\"uksel and Linder~\cite[Theorem 12]{SYL} established convergence in cost via finite models. Zhu~\cite[Proposition 4.1 and Remark 5.2]{Zhu} proves that the optimal costs for laws with at most $n$ atoms decrease to $V$ and that weak limit points of exact finite-level minimizers are optimal. Such a limit-point statement leaves a choice of subsequence if there is a tie. Our focus is the description length for a given tolerance, a two-sided certificate for the value, and the selection of a convergent sequence of policies. Lu and Li~\cite[Theorem 1]{LL} report a characterization of the regime of linear optimality. The construction here uses no assumption about which regime contains the parameters.
+
+\section{The inverse of an optimal encoder}
+
+We first derive the facts needed to control all optimizers uniformly. Write $Q$ for the law of $Y$. By conditional least squares,
+\[
+ \mmse(Q)=\int_\R\min_{a\in\R}\int_\R (t-a)^2\phi(z-t)\dd Q(t)\dd z .
+\]
+For fixed $z$ the minimum is continuous under weak convergence of $Q$. Indeed it is the second weighted moment minus the square of the first divided by the zeroth. All three integrands are bounded continuous functions of $t$ and the denominator is positive. Fatou's lemma gives lower semicontinuity.
+
+An optimizer exists. For each law of $Y$ we may take the increasing quantile coupling with $S$, since it maximizes $\E SY$ by the rearrangement inequality. This inequality follows for bounded variables by maximizing each joint upper-tail probability, then for $L^2$ variables by truncation. A minimizing sequence of these nondecreasing encoders is bounded in $L^2$ by the first cost. On compact input intervals monotonicity and the two Gaussian tails give uniform pointwise bounds. Diagonal selection on rational inputs and monotonicity give convergence at every continuity point of a nondecreasing limit. Fatou's lemma for the first cost and the lower semicontinuity just proved give attainment.
+
+Take \emph{any} optimal pair $(f,g)$, using \eqref{bayes} everywhere for its decoder. This changes no cost even against a different encoder because every observation law has positive density. Comparison with $Y=0$ gives $\|Y\|_2\le2\sigma$. If $q(z)=\E e^{-(Y-z)^2/2}$, positivity of the relative entropy of the posterior with respect to $Q$, followed by Jensen's inequality, gives
+\[
+ \E[(Y-z)^2\mid Z=z]\le -2\log q(z)\le \E(Y-z)^2.
+\]
+Consequently $|g(z)|\le 2|z|+2\sigma$.
+
+Define the normalized cost of an action by
+\begin{equation}\label{H}
+ H(t)=\frac{\lambda t^2+\int_\R(t-g(z))^2\phi(z-t)\dd z}{2\lambda\sigma}.
+\end{equation}
+For almost every $s$, $f(s)$ minimizes $H(t)-st$ over $t\in\R$. Otherwise some rational action improves the cost on a set of positive probability, by continuity and countability.
+
+Comparing the minimizing action with zero yields
+\begin{equation}\label{growth}
+ |f(s)|\le 2\sigma |s|+(2+2\sigma)/\sqrt{\lambda}.
+\end{equation}
+For example, $\|g(N)\|_2\le 2+2\sigma$ and $\lambda(f(s)-\sigma s)^2\le\lambda\sigma^2s^2+\E g(N)^2$.
+
+\begin{lemma}[The inverse threshold]\label{structure}
+Let $F$ be the greatest convex minorant of $H$ on $\R$. Then $F$ is continuously differentiable. With $b=F'$,
+\begin{equation}\label{inverse}
+ f(s)=\sup\{t:b(t)\le s\}\quad\text{a.e.},\qquad
+ \Prb(Y\le t)=\Phi(b(t)).
+\end{equation}
+On the contact set $F=H$ we have $b=H'$. On every component of $F<H$, $b$ is constant.
+\end{lemma}
+\begin{proof}
+Continuity of $H$ and differentiation under the integral follow from the linear growth of $g$ and Gaussian decay, uniformly on compact $t$-sets. The bound $H(t)\ge t^2/(2\sigma)$ also holds for $F$. For each slope $s$ the minimizers of $H(t)-st$ form a nonempty compact set. The best line of that slope below $H$ touches $F$ at each minimizer, hence on the interval they span by convexity. To see the reverse inclusion, the right and left derivatives of $\sup_t(st-H(t))$ in $s$ are the largest and smallest maximizing $t$, respectively. This follows by taking difference quotients and using compactness of the maximizers for nearby slopes. In detail, put $G(s)=\sup_t(st-H(t))$. For any $r$ one has $F(t)\ge rt-G(r)$. If $F(t)=st-G(s)$, then $G(r)\ge G(s)+t(r-s)$ for every $r$. Thus $t$ is a subgradient of $G$ at $s$ and lies between the two extrema.
+
+At a point where $F=H$, every supporting slope equals $H'$ by differentiability of $H$. At every other point choose any supporting line. By the preceding argument the point is interior to a linear segment between two contacts. Thus $F$ is differentiable everywhere, and its monotone derivative is continuous. Its derivative tends to $\pm\infty$ at the two ends by quadratic growth. The largest minimizing action is the right endpoint of $\{b=s\}$. Multiple minimizers require an interval of positive length, possible at only countably many slopes. This proves \eqref{inverse}, since the event $S=b(t)$ is null for each fixed $t$.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[font=\small,>=stealth]
+\definecolor{rust}{HTML}{AC472D}
+\begin{scope}[x=1.72cm,y=1.38cm]
+\draw[->,thin,gray] (-1.62,0)--(1.73,0) node[right,black] {$t$};
+\draw[->,thin,gray] (0,-.23)--(0,1.75);
+\fill[ink!7] plot[domain=-1:1,samples=70] (\x,{(\x*\x-1)^2}) --cycle;
+\draw[rust,dashed,thick] plot[domain=-1:1,samples=70] (\x,{(\x*\x-1)^2});
+\draw[ink,very thick] plot[domain=-1.5:-1,samples=40] (\x,{(\x*\x-1)^2}) --(1,0) plot[domain=1:1.5,samples=40] (\x,{(\x*\x-1)^2});
+\foreach \v in {-1,1} {\fill[ink] (\v,0) circle (1.5pt) node[below=2pt] {$\v$};}
+\node[rust] at (.36,1.17) {$H$};
+\node[ink,fill=white,inner sep=1pt] at (0,.26) {$F$};
+\node at (0,2.1) {Cost and convex minorant};
+\end{scope}
+\begin{scope}[xshift=7.1cm,x=1.72cm,y=.32cm]
+\draw[->,thin,gray] (-1.62,3.25)--(1.73,3.25) node[right,black] {$t$};
+\draw[->,thin,gray] (0,-1.2)--(0,8.45);
+\draw[rust,dashed,thick] plot[domain=-1:1,samples=70] (\x,{3.25+4*\x*(\x*\x-1)});
+\draw[ink,very thick] plot[domain=-1.34:-1,samples=40] (\x,{3.25+4*\x*(\x*\x-1)}) -- (1,3.25) plot[domain=1:1.34,samples=40] (\x,{3.25+4*\x*(\x*\x-1)});
+\foreach \v in {-1,1} {\fill[ink] (\v,3.25) circle (1.5pt);}
+\node[above left=1pt] at (-1,3.25) {$-1$};
+\node[below right=1pt] at (1,3.25) {$1$};
+\node[rust] at (-.56,5.95) {$H'$};
+\node[ink] at (.48,4.35) {$b$};
+\node at (0,9.05625) {Inverse threshold};
+\end{scope}
+\end{tikzpicture}
+\caption{The geometry of Lemma~\ref{structure}, illustrated with the toy cost $H(t)=(t^2-1)^2$. The convex minorant replaces the arch by a chord. Its derivative $b$ is zero across $[-1,1]$, so the minimizing action jumps from $-1$ to $1$ as the tilt crosses zero. This quartic illustrates the construction independently of the Gaussian model.}
+\label{fig:chord}
+\end{figure}
+
+\begin{lemma}[Counting the skipped intervals]\label{count}
+Put $C=32B^4$. For $R\ge32B^2$, $b$ on $[-R,R]$ has a partition into at most $256R^2$ pieces, each either $H'$ or a constant. Moreover,
+\begin{equation}\label{bgrowth}
+ |b(t)|\le9CR\quad (|t|\le R),\qquad t b(t)\ge t^2/(2B)-C.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Equation \eqref{H} extends to an entire function by domination on compact sets. For $w\in\mathbb C$ the modulus of the Gaussian kernel is $\phi(z-\Re w)e^{(\Im w)^2/2}$. Taking the $L^2$ norm of $|w|+|g(\Re w+N)|$ gives
+\begin{equation}\label{complexbound}
+ |H(w)|\le C(1+|w|)^2 e^{(\Im w)^2/2}.
+\end{equation}
+Convex secants to $\pm 2R$ and $F\ge0$ give the first inequality in \eqref{bgrowth}. The supporting line evaluated at zero gives the second.
+
+By $H(0)\le (2+2\sigma)^2/(2\lambda\sigma)\le 8B^2$ we have $H(R)+H(-R)-2H(0)\ge R^2/(2\sigma)$. Hence there exists $t_0\in[-R,R]$ with $H''(t_0)\ge1/(2\sigma)$. On $|w-t_0|\le4R$, the unit-circle Cauchy estimate and \eqref{complexbound} give $|H''(w)|\le 2^{64R^2}$. Jensen's zero count on concentric disks of radii $2R$ and $4R$ bounds the number of zeros of $H''$ on $[-R,R]$ by $64R^2+\log_2(2B)$. Indeed, writing $N_0$ for the number of those zeros with multiplicities, Jensen's formula gives
+\[
+   N_0\log 2\le \log\frac{\max_{|w-t_0|=4R}|H''(w)|}{|H''(t_0)|}.
+\]
+A zero on the outer circle can be handled by taking the limit from smaller radii. Choosing the centre $t_0$ by the second difference gives a uniform lower bound on the denominator.
+
+Split the window at the interior zeros of $H''$. On each resulting interval $H'$ is strictly monotone. The closed set where $b=H'$ within this interval is itself an interval, possibly empty or a singleton. Indeed, on each component of its complement $b$ is locally constant by Lemma~\ref{structure}. An interior gap would have the same value of $H'$ at two distinct endpoints. Thus we have at most one interval of agreement flanked by at most two constant pieces. Continuity supplies their endpoint values. Ignoring pieces of zero length gives at most $3(N_0+1)\le256R^2$ pieces.
+\end{proof}
+
+\section{A finite list that covers every optimizer}\label{list}
+
+Use the following deliberately loose constants at level $n=1,2,\ldots$:
+\begin{equation}\label{params}
+\begin{gathered}
+ h=n+B+10,\quad \tau=2^{-h^2},\quad R=32B^2h,\quad K=16CR,\\
+ D=128R^2,\qquad M=256R^2,\qquad \eta=\tau^{64},\qquad \delta=\tau^{256}.
+\end{gathered}
+\end{equation}
+We add a subscript $n$ to any of these quantities when comparing levels. The wide margins allow, for example, $K,D,M,2^{24}B^{14}<\tau^{-1}$ throughout.
+
+\subsection{Admissible thresholds}
+Use the normalized coordinate $x=t/R$ on $[-1,1]$. Choose a polynomial $P(x)$ of degree at most $D$ with coefficients in $\delta\mathbb Z$ of modulus at most $2^{64R^2}$. Partition $[-1,1]$ into at most $M$ positive-length intervals with endpoints in $\delta\mathbb Z$. On each interval $i$, numbered from $1$ on the left, take
+\begin{equation}\label{word}
+ a(Rx)=P_i(x)+\eta(x+4i),
+ \qquad P_i=P\ \text{or}\ P_i=c_i,\quad c_i\in[-K,K]\cap\delta\mathbb Z .
+\end{equation}
+Take the right-hand value at internal endpoints. Retain just the nondecreasing descriptions satisfying
+\begin{equation}\label{test}
+ |a(t)|\le K,\qquad ta(t)\ge t^2/(2B)-C-|t| .
+\end{equation}
+An encoder for such a word is
+\begin{equation}\label{encoded}
+ f_a(s)=-R+\int_{-R}^R\ind_{\{a(t)<s\}}\dd t.
+\end{equation}
+These are actual policies for \eqref{cost}. No extension of $a$ off the window is needed.
+
+A constant piece records the location of a jump in input space. The very small positive slope in \eqref{word} lets us round the breakpoints without introducing a decrease in the threshold. No test of optimality is part of the definition of a word.
+
+There are $O_B(h^2)$ coefficients and endpoints, with $O_B(h^2)$ bits each. The polynomial is stored once, regardless of the number of contact pieces. Validity requires endpoint comparisons and univariate polynomial sign tests, including the derivative on each interval. Real-root isolation suffices for these sign tests \cite{BPR}. The one-sided endpoint values suffice even at jumps. The growth test gives, for all $s$,
+\begin{equation}\label{common}
+ |f_a(s)|\le L(s):=2B(|s|+1)+\sqrt{2BC}.
+\end{equation}
+For a positive output approach it from the left with $a(t)<s$. For a negative output approach from the right with $a(t)\ge s$. In either case $|t|^2/(2B)\le (|s|+1)|t|+C$ in the limit.
+
+\begin{proposition}[Uniform approximation of the optimum]\label{cover}
+For every optimal encoder with inverse $b$, at every level there is a retained word satisfying
+\[
+ \|a-b\|_{\infty,[-R,R]}\le\tau^{60},\qquad
+ \|f_a-f\|_{L^2(S)}\le\tau^{28},\qquad
+ 0\le\J(f_a)-V\le\tau^{26}.
+\]
+\end{proposition}
+\begin{proof}
+\emph{Approximate the common analytic part.}
+Write $U(x)=H'(Rx)$. On the complex disk $|x|\le2$, the unit-circle Cauchy estimate in \eqref{complexbound} gives $|U|\le 2^{32R^2}$. The Taylor coefficients at zero are thus bounded by $2^{32R^2-j}$ at degree $j$. Keeping the first $D$ terms and rounding each coefficient within one grid step gives
+\[
+ \|P-U\|_{C^1[-1,1]}
+ \le 2^{32R^2}(2D+6)2^{-D}+(D+1)^2\delta
+ \le \tau^{120},
+\]
+where the norm is the sum of the two suprema. On the real interval, unit-circle estimates up to order three in \eqref{complexbound} also give
+$\max(|U|,|U'|,|U''|)\le 12CR^2(2+R)^2<\tau^{-1}$.
+
+\emph{Round the pieces without reversing their order.}
+Take the partition in Lemma~\ref{count} in the $x$ coordinate. Round its endpoints and constant values down to the grid, discarding zero-length pieces and renumbering the remaining pieces from the left. On each surviving interval the unshifted piece $P_i$ differs from $b(Rx)$ by at most $\tau^{110}$, including one-sided limits. Indeed each point moved across a boundary is within $\delta$ of its original interval, and both $b(Rx)$ and the original formula are $\tau^{-1}$-Lipschitz, by continuity and the derivative bound. Also $P_i'\ge-\tau^{110}$ there, using $U'\ge0$ on contact intervals and the bound on $U''$ for the extension. Isolated contacts require no interval.
+
+The tilt in \eqref{word} now makes each piece increasing and pays for any endpoint mismatch, since the successive offsets differ by $4\eta$. Its total magnitude is at most $(4M+1)\eta$. The resulting error is at most $\tau^{60}$, and \eqref{bgrowth} implies both tests \eqref{test}.
+
+\emph{Pass to the forward encoder.}
+Let $f_R$ be $f$ clipped at $\pm R$. Its representation \eqref{encoded} uses $b$ by Lemma~\ref{structure}, almost surely. For fixed $s$, the two sets $\{t:a(t)<s\}$ and $\{t:b(t)<s\}$ in this window are initial intervals. The difference of their lengths in absolute value is the measure of their symmetric difference. Integrating its indicator first in $s$ gives
+\begin{equation}\label{layer}
+ \E|f_a(S)-f_R(S)|
+ =\int_{-R}^R|\Phi(a(t))-\Phi(b(t))|\dd t\le 2R\tau^{60}.
+\end{equation}
+Hence $\|f_a-f_R\|_2\le 2R\tau^{30}$. By \eqref{growth}, clipping affects only $|S|>16h$. Integrating the squared growth bound on this tail gives $\|f-f_R\|_2\le\tau^{60}$, using $\E[S^2\ind_{\{S>u\}}]=u\phi(u)+1-\Phi(u)$ and $1-\Phi(u)\le\phi(u)/u$. This proves the middle assertion.
+
+\emph{Pay for the perturbation.}
+Keep the original decoder $g$ for an upper bound. By \eqref{H}, the excess cost is bounded above by
+\[
+ 2\lambda\sigma\,\E\!\left[
+ |f_a(S)-f(S)|\left(|S|+\sup_{|t|\le L(S)} |H'(t)|\right)\right].
+\]
+Here \eqref{common} applies also to $f$ by \eqref{bgrowth}. By \eqref{complexbound} on a unit circle, $|H'(t)|\le 2C(2+|t|)^2$. Cauchy--Schwarz and $\E S^4=3$ bound the display by $2^{24}B^{14}\|f_a-f\|_2$. Optimizing the decoder only decreases the cost.
+\end{proof}
+
+\section{Scoring a word by rational arithmetic}\label{scoring}
+
+\begin{lemma}[Cost of a single candidate]\label{score}
+For each retained word $a$ the formula below defines a rational score with
+\[
+ |q_n(a)-\J(f_a)|\le\tau^{16}.
+\]
+Use rational approximations of $\lambda,\sigma$ with absolute errors at most $\tau^{32}$, and the approximation of $(2\pi)^{-1/2}$ specified below.
+\end{lemma}
+\begin{proof}
+Write $Y=f_a(S)$. For any continuously differentiable $u$ on the action window, integration of its derivative and Fubini give
+\begin{align}
+ \E u(Y)&=u(-R)+\int_{-R}^R u'(t)(1-\Phi(a(t)))\dd t,\label{mom}\\
+ \E SY&=\int_{-R}^R\phi(a(t))\dd t .\label{cross}
+\end{align}
+The second identity uses $\int_c^\infty s\phi(s)\dd s=\phi(c)$. The first cost follows by combining these identities for $u(t)=t^2$ with $\E S^2=1$. Put
+\[
+ p(z)=\E e^{-(z-Y)^2/2},\qquad m(z)=\E[Y e^{-(z-Y)^2/2}],\qquad c=(2\pi)^{-1/2}.
+\]
+The reduced cost is
+\begin{equation}\label{reduced}
+ \J(f_a)=(1+\lambda)\E Y^2-2\lambda\sigma\E SY+\lambda\sigma^2
+ -c\int_\R \frac{m(z)^2}{p(z)}\dd z .
+\end{equation}
+
+\emph{Control small denominators.}
+Let $Z_0=R+16h$, $T=Z_0+R$. The removed integral with its factor $c$ over $|z|>Z_0$ is at most $R^2\Prb(|N|>16h)<\tau^{60}$, since $|m|\le Rp$. On the remaining interval
+\[
+ p\ge e^{-T^2/2}\ge 2^{-T^2},\qquad |(\log p)'|\le T .
+\]
+A uniform absolute approximation of only the final target precision would be unsafe here.
+
+\emph{Compute two polynomials.}
+Take $W=K+T+2$, $l=100W^2$, $\rho=2^{-l}$. Approximate $c$ by a rational $\widetilde c$ within $\rho$, and use
+\[
+ E_l(v)=\sum_{j=0}^{l} \frac{(-v^2/2)^j}{j!},\quad
+ \widetilde\phi(v)=\widetilde c E_l(v),\quad
+ \widetilde\Phi(v)=\tfrac12+\int_0^v\widetilde\phi(w)\dd w .
+\]
+For $|v|\le W$, Taylor's remainder and $l!\ge (l/e)^l$ give errors below $\rho$ for the kernel and its first derivative (differentiate the series to use $-vE_{l-1}(v)$). The density and distribution errors are at most $4W\rho$. A rational $\widetilde c$ can be obtained from the series for $\pi/4=\arctan(1/2)+\arctan(1/3)$ and bisection with rational bounds.
+
+Apply \eqref{mom} to $u(t)=E_l(z-t)$ and $tE_l(z-t)$ with $\widetilde\Phi$ in place of $\Phi$. The results $P_0(z),P_1(z)$ are rational polynomials. Integrate the polynomials on each input piece exactly. The two uniform errors against $p,m$ are at most $100W^5\rho$, since the substituted kernels and their $t$ derivatives have magnitude at most $4W^2$ and the integration length is $2R$. The same bound applies to the errors for $\E Y^2$ and $\E SY$ from \eqref{mom}--\eqref{cross}. In particular $100W^5\rho\le 2^{-T^2}\tau^{60}$, so $|P_0/p-1|\le\tau^{60}$ and $|P_1-m|\le p\tau^{60}$. It follows directly that
+\[
+ \left|\frac{P_1^2}{P_0}-\frac{m^2}{p}\right|\le 8(R+1)^2 p\tau^{60}.
+\]
+
+\emph{Integrate the quotient.}
+Partition $[-Z_0,Z_0]$ into equal intervals of length at most $1/(10T)$ using $\lceil20Z_0T\rceil$ intervals. On one such interval with left endpoint $z_0$, set $d=P_0(z_0)$. Then $|1-P_0(z)/d|\le1/4$ by the logarithmic derivative bound and the relative error. Replace the quotient by
+\begin{equation}\label{geometric}
+ \frac{P_1(z)^2}{d}\sum_{j=0}^{32h^2}\big(1-P_0(z)/d\big)^j .
+\end{equation}
+The pointwise error is at most $4^{-(32h^2+1)}P_1(z)^2/P_0(z)$. Integrate \eqref{geometric} exactly and sum. Both quotient errors carry the mass factor $p(z)$, since $P_1^2/P_0\le 4(R+1)^2p$. With $c\int p=1$, their combined contribution is at most $12(R+1)^2\tau^{60}$. Rounding the outside factor $c$ costs at most $8c^{-1}(R+1)^2\rho$. Each moment error is at most $\tau^{60}$. For the parameter rounding alone, the mean value bound using $|\E SY|\le R$ is $20(B+1)^2(R+1)^2\tau^{32}$. The sum, including the discarded tail, is below $\tau^{16}$.
+
+More explicitly, let $\widetilde m_2,\widetilde m_{11}$ be the polynomial approximations to $\E Y^2,\E SY$ just described and let $I$ be the sum of the cell integrals in \eqref{geometric}. With $\widetilde\lambda,\widetilde\sigma$ the chosen input approximations, the score is
+\[
+ q_n(a)=(1+\widetilde\lambda)\widetilde m_2
+ -2\widetilde\lambda\widetilde\sigma\widetilde m_{11}
+ +\widetilde\lambda\widetilde\sigma^2-\widetilde c I .
+\]
+All endpoints and coefficients in these polynomial integrals are rational. Positivity of $P_0$ on the window justifies every division.
+\end{proof}
+
+\section{The value and the selection rule}\label{tree}
+
+We fix the choices in Theorem~\ref{main} once for each level. For example, use rational parameters exactly when supplied, and otherwise use the midpoints of sufficiently narrow rational enclosures. One possible order sorts descriptions by the number of pieces, the list of polynomial coefficients in ascending degree, the internal endpoints, then the piece types and constant values, in lexicographic order, listing the common polynomial type first.
+
+\subsection{Cost bounds}
+At level $n$ let $\C_n$ denote the words retained in Section~\ref{list}. Compute
+\[
+ v_n=\min_{a\in\C_n} q_n(a),\qquad
+ A_n=\{a\in\C_n:q_n(a)\le v_n+\tau_n^{12}\}.
+\]
+Lemma~\ref{score} and Proposition~\ref{cover} imply
+\begin{equation}\label{costcert}
+ v_n-2\tau_n^{16}\le V\le v_n+\tau_n^{16},\qquad
+ \J(f_a)\le V+2\tau_n^{12}\quad(a\in A_n).
+\end{equation}
+Indeed $q_n(a)\ge V-\tau_n^{16}$ for every word, whereas a covering word has score at most $V+\tau_n^{26}+\tau_n^{16}$. The gap between these bounds is at most $\tau_n^{12}$, so every covering word belongs to $A_n$. Equation~\eqref{costcert} also proves \eqref{headlinevalue}. Each $|v_{n+1}-v_n|$ is at most $2\tau_n^{16}+2\tau_{n+1}^{16}$. We obtain the absolutely convergent formula
+\begin{equation}\label{series}
+ V=v_1+\sum_{n=1}^\infty(v_{n+1}-v_n).
+\end{equation}
+Truncating at $v_n$ costs at most $2\tau_n^{16}$ in error. For $p$ bits take $n=\lceil\sqrt{p}\rceil$. The storage bound follows from Section~\ref{list} since $h^4=O_B(p^2)$. The lower endpoint in \eqref{costcert} uses coverage of a true optimum. A good score found in just a subset of the list supplies no such lower bound.
+
+\paragraph{A finite pair of controllers}
+Let $a$ be any word with $q_n(a)=v_n$. With the same two polynomials as in Lemma~\ref{score}, use the decoder
+\begin{equation}\label{finite-decoder}
+ \widetilde g_a(z)=
+ \begin{cases}
+ P_1(z)/P_0(z),& |z|\le Z_0,\\
+ 0,& |z|>Z_0 .
+ \end{cases}
+\end{equation}
+The relative estimates for $P_0,P_1$ and the bound $|g_{f_a}|\le R$ give
+$|\widetilde g_a-g_{f_a}|\le 2(R+1)\tau^{60}$ on the window. Outside it, $|g_{f_a}|\le R$ and $|N|>16h$ whenever $|Z|>Z_0$. Orthogonality to the conditional mean yields
+\begin{align*}
+ J(f_a,\widetilde g_a)-\J(f_a)
+ &=\E|\widetilde g_a(Z)-g_{f_a}(Z)|^2\\
+ &\le 4(R+1)^2\tau^{120}+R^2\Prb(|N|>16h)\le\tau^{58}.
+\end{align*}
+By Lemma~\ref{score} and \eqref{costcert}, $\J(f_a)\le v_n+\tau^{16}\le V+3\tau^{16}$. Thus the total excess is at most $4\tau^{16}\le 2^{-p}$ for $p\le n^2$. This proves the finite-policy claim. These score minimizers need not converge as $n$ increases.
+
+\subsection{Consistent choices across levels}
+Connect $a\in A_n$ to $a'\in A_{n+1}$ if
+\begin{equation}\label{edge}
+ \sup_{|t|\le R_n}|a(t)-a'(t)|\le \tau_n^{48}.
+\end{equation}
+This is a finite univariate polynomial comparison on a common refinement, including values at the endpoints. At depth $m$ take the lexicographically first path from level 1 through level $m$ and set $\widehat b_m$ equal to its \emph{last} word. This is a finite prescription, using only scores and comparisons up to $m$. One can mark reachable vertices backwards from level $m$ and then read the first path forwards. Every optimum supplies an infinite path by Proposition~\ref{cover}, because $\tau_n^{60}+\tau_{n+1}^{60}<\tau_n^{48}$.
+
+\begin{proposition}[Selection at tied minima]\label{selectionproof}
+The functions $\widehat b_m$ converge locally uniformly. The limit in \eqref{selection} yields an optimal pair. The limits of all infinite paths give precisely all optimal pairs, up to null sets.
+\end{proposition}
+\begin{proof}
+For any fixed $j$, the possible prefixes of length $j$ reaching depth $m\ge j$ form a nested sequence of nonempty finite sets as $m$ increases. Thus the first such prefix eventually stabilizes. The stabilized prefixes form a single infinite path $(a_j^*)$. On $[-R_j,R_j]$ every continuation of its length-$j$ prefix, finite or infinite, differs from $a_j^*$ by at most
+\begin{equation}\label{mod}
+ \sum_{i=j}^\infty\tau_i^{48}<2\tau_j^{48}.
+\end{equation}
+This proves local uniform convergence of $\widehat b_m$ to the same limit as $(a_j^*)$. Every infinite path has the same convergence property for its own limit.
+
+For any such sequence write $b_\infty$ for its limit. It is nondecreasing and \eqref{test} forces divergence to opposite infinities at the two ends. Apart from at most countably many $s$, the level set $\{b_\infty=s\}$ has zero length. For such $s$, \eqref{encoded} converges to \eqref{selection} with $b_\infty$ in place of $b_*$. Indeed outside a fixed bounded interval the sign of $a(t)-s$ is forced by \eqref{test}, and inside that interval the indicators converge almost everywhere. The bound \eqref{common} gives $L^2$ convergence. The numerator and denominator of \eqref{bayes} converge locally uniformly by dominated convergence applied to the supremum of the integrand differences on each compact set. For almost every $S$ that supremum tends to zero by continuity on compact sets, and the differences are bounded by $2+2L(S)$. The limiting denominator is positive on compact sets. Thus the decoders converge there as well.
+
+By \eqref{costcert} the costs tend to $V$. Lower semicontinuity gives optimality of the limit. Conversely the approximating words for a given optimal inverse converge to that inverse and form a path. This proves both directions. In particular every limiting threshold is continuous: by the argument giving \eqref{inverse}, its values at continuity points are $\Phi^{-1}(\Prb(Y\le t))$, which agrees there with the continuous threshold of Lemma~\ref{structure}. Monotonicity then gives equality everywhere.
+\end{proof}
+
+\subsection{A stopping test under uniqueness}
+For each fixed $j$ and $m\ge j$ keep all level-$j$ words on paths from level 1 to $m$. On $[-R_j,R_j]$ every optimal threshold belongs to the union of the closed sup-norm balls of radius $2\tau_j^{48}$ about these words. If their pairwise distances are at most $d$, any one of them is within $d+2\tau_j^{48}$ of every optimum there. If the optimum is unique, for fixed $j$ the surviving words eventually all extend to infinite paths by finite branching. Hence their diameter eventually falls to at most $4\tau_j^{48}$ by \eqref{mod}. Taking $j$ sufficiently large and increasing $m$ until the comparison succeeds proves the termination claim of Theorem~\ref{main}.
+
+With multiple distinct optima the selection rule is still a convergent sequence of finite computations. Equation \eqref{mod} controls continuation of a fixed prefix. It does \emph{not} bound the depth at which the first surviving prefix becomes permanent. Nor does the value bound provide this missing control. These are limitations of the representation.
+
+\section{Scope of the formalization}\label{formal}
+
+The Lean theorem \leanref{}{195}{positive\_parameters} takes only $\lambda>0$ and $\sigma>0$ as hypotheses. It supplies a parameter box, rational inputs of the prescribed accuracy, a finite listing at every level and the conclusions of \leanref{}{147}{ValueSelection}. The theorem \leanref{}{184}{value\_selection} proves those conclusions for \emph{every} such choice. Lean level $j$ is level $j+1$ here.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Mathematical step & Linked Lean declaration\\
+\midrule
+Infimum over Borel policies & \leanref{Cost}{19}{value}\\
+Structure of optimal thresholds & \leanref{Partition}{41}{counting\_skipped\_intervals}\\
+Coverage at every level & \leanref{Coverage}{95}{Grid.uniform\_approximation}\\
+Rational score and accuracy & \leanref{Inputs}{64}{Score.scores\_accurate}\\
+Minimum score and finite decoder & \leanref{Output}{41}{Score.certified\_minimum}\\
+Stabilization of finite choices & \leanref{Tree}{108}{Tree.stabilizes}\\
+Search on a complete rational list & \leanref{Exact}{45}{Score.Exact.rational\_output}\\
+Limit and exact attainment & \leanref{Paths}{18}{Converges}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Lean proves finiteness before converting the extended value to a real number. The fields \texttt{selected}, \texttt{paths} and \texttt{complete} cover the selected limit, arbitrary paths and all optimizers, respectively. Only \texttt{termination} requires uniqueness.
+
+Each threshold has a representation by rational cuts and polynomials. For every permitted rounding, \leanref{ExactScore}{57}{Score.Exact.listed} equates its executable score with the one in the path theorem. For rational $\lambda,\sigma$ the code also rounds the density constant and minimizes over a supplied complete list. Lean proves that such a list exists and that every such input yields the certificate. On rational arguments it verifies exact evaluation of the finite decoder and encoder error at most $R\,2^{-k}$ after $k$ bisections.
+
+Listing the words and deciding the edge tests remain noncomputable in Lean. The storage bound gives no time guarantee. The faster search proposed in the December 11 draft lies outside this revision.
+
+\clearpage
+\appendix
+\section{Two checks on the cost identities}
+
+\subsection*{A linear input}
+If $f(s)=as$ with $a>0$, then $g_f(z)=a^2z/(1+a^2)$ and
+\[
+ \J(f)=\lambda(a-\sigma)^2+\frac{a^2}{1+a^2}.
+\]
+For this decoder $H'(t)=(\lambda+(1+a^2)^{-2})t/(\lambda\sigma)$. The inverse $t/a$ agrees with $H'$ exactly when
+$\lambda(a-\sigma)+a/(1+a^2)^2=0$.
+This is the stationary equation of the linear family. Its satisfaction alone cannot justify selecting that family globally.
+
+\subsection*{A discontinuous input}
+For $f(s)=r\,\mathrm{sign}(s)$ with $r>0$ the inverse on $(-r,r)$ is zero. Substitution into \eqref{mom} and \eqref{cross} gives $\E Y^2=r^2$ and $\E SY=r\sqrt{2/\pi}$. The quotient in \eqref{bayes} gives $r\tanh(rz)$. In the cost integral the residual for the law $Q$ of $Y$ is
+\[
+ \mmse(Q)=r^2 e^{-r^2/2}\E\big[1/\cosh(rN)\big].
+\]
+Indeed, the density of $Z$ is $\phi(z)e^{-r^2/2}\cosh(rz)$ and the posterior variance is $r^2/\cosh^2(rz)$. Their product integrates to the displayed expression. The example illustrates how a constant threshold enters \eqref{mom} without any density assumption on $Y$.
+
+\begin{thebibliography}{9}
+\bibitem{W} H. S. Witsenhausen. A counterexample in stochastic optimum control.
+\emph{SIAM Journal on Control} 6(1), 131--147, 1968. \doi{10.1137/0306011}.
+\bibitem{WV} Y. Wu and S. Verd\'u. Witsenhausen's counterexample: A view from optimal transport theory.
+In \emph{Proc. IEEE CDC--ECC}, 5732--5737, 2011. \doi{10.1109/CDC.2011.6160829}.
+\bibitem{GS} G. Gnecco and M. Sanguineti. New insights into Witsenhausen's counterexample.
+\emph{Optimization Letters} 6(7), 1425--1446, 2012. \doi{10.1007/s11590-011-0339-6}.
+\bibitem{SYL} N. Saldi, S. Y\"uksel and T. Linder. Finite model approximations and asymptotic optimality of quantized policies in decentralized stochastic control.
+\emph{IEEE Transactions on Automatic Control} 62(5), 2360--2373, 2017. \doi{10.1109/TAC.2016.2613902}.
+\bibitem{Zhu} Q. Zhu. From optimal transport to optimal quantization: A variational study of the Witsenhausen counterexample. Preprint, 2026. \arx{2609.18992v2}.
+\bibitem{LL} Y. Lu and T. Li. Linear optimality in the Witsenhausen's counterexample.
+Preprint, 2026. \arx{2610.25853v2}.
+\bibitem{BPR} S. Basu, R. Pollack and M.-F. Roy. \emph{Algorithms in Real Algebraic Geometry}. Second edition, Algorithms and Computation in Mathematics 10, Springer, 2006. \doi{10.1007/3-540-33099-2}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Please cite the paper and identify the commit of the Lean proof used."
+title: "Inverse thresholds for Witsenhausen’s counterexample"
+authors:
+  - family-names: Li
+    given-names: Wentao
+  - name: "ChatGPT (OpenAI)"
+version: 1.0.0
+date-released: 2026-12-12
+repository-code: "https://github.com/VictorLiwentao/witsenhausen-counterexample"
+url: "https://github.com/VictorLiwentao/witsenhausen-counterexample/blob/main/paper/witsenhausen.pdf"
+license: Apache-2.0

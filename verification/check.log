@@ -1,0 +1,22 @@
+clipped affine / cross moment                      |difference| = 0.0
+clipped affine / second moment                     |difference| = 2.2959e-41
+clipped affine / kernel at -3.25                   |difference| = 5.7397e-42
+clipped affine / posterior at -3.25                |difference| = 4.5918e-41
+clipped affine / kernel at 0.25                    |difference| = 1.1479e-41
+clipped affine / posterior at 0.25                 |difference| = 5.7397e-42
+clipped affine / kernel at 4.5                     |difference| = 8.9683e-44
+clipped affine / posterior at 4.5                  |difference| = 4.5918e-41
+two-point / cross moment                           |difference| = 0.0
+two-point / second moment                          |difference| = 0.0
+two-point / posterior at -2.75                     |difference| = 2.2959e-41
+two-point / posterior at 0.0                       |difference| = 2.5073e-41
+two-point / posterior at 2.0                       |difference| = 0.0
+two-point / MMSE                                   |difference| = 2.6517e-39
+mixed / moment 1                                   |difference| = 2.0089e-41
+mixed / moment 2                                   |difference| = 1.1479e-41
+mixed / moment 5                                   |difference| = 1.3775e-40
+mixed / cross moment                               |difference| = 0.0
+mixed / L1 distance                                |difference| = 0.0
+exact rational integral / direct quadrature        |difference| = 4.8205e-26
+delayed prefix change at depth 25                  passed
+All example checks passed.

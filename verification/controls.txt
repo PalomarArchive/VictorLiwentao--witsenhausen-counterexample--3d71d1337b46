@@ -1,0 +1,4 @@
+'Witsenhausen.Controls.forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Witsenhausen.Controls.backward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Witsenhausen.Controls.optimum_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Witsenhausen.Controls.selected_controls' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,3 +1,4 @@
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
 \documentclass[11pt,reqno,oneside]{amsart}
 \usepackage[T1]{fontenc}
@@ -34,7 +35,7 @@
 \title[Inverse thresholds for two controllers]{Inverse thresholds for Witsenhausen's counterexample}
 \author{Wentao Li}
 \author[ChatGPT (OpenAI)]{ChatGPT (OpenAI)}
-\date{Original draft December 11, 2026 \enspace$\cdot$\enspace Revised December 12, 2026}
+\date{Original draft December 11, 2026 \enspace$\cdot$\enspace Revised December 13, 2026}
 \begin{abstract}
 For every positive cost coefficient and initial variance in Witsenhausen's scalar Gaussian problem, we express the minimum cost as a limit of rational numbers with an explicit error bound. A second limit selects a globally optimal pair of controllers even when several pairs tie. The construction uses the inverse of the first controller's output map. On a window of radius $R$ this threshold follows a single analytic function interspersed with constant intervals, with $O(1+R^2)$ pieces in total. A finite list of rounded thresholds covers every optimum. Near-minimal cost alone cannot select a policy at a tie, so we require agreement across successive windows. We formalize the value estimates, selection and characterization of all minimizers in Lean.
 \end{abstract}
@@ -52,7 +53,7 @@ Let $S,N$ be independent standard normal variables, and write $\phi,\Phi$ for th
  u_1(x)= f(x/\sigma)-x,\qquad u_2(z)=-g(z), \label{controls}\\
  J(f,g)=\lambda\E(f(S)-\sigma S)^2+\E(f(S)-g(f(S)+N))^2. \label{cost}
 \end{gather}
-We take $\lambda,\sigma>0$ and allow all Borel measurable policies. Expectations of nonnegative costs may be infinite. We identify first policies that agree almost surely under the initial law and second policies that agree Lebesgue almost everywhere. The observation has a strictly positive density for every encoder. We use $\lambda$ for the actual coefficient, often denoted by $k^2$. For $\sigma=0$ the two zero controls give value zero. Our question is to find the global minimum $V$ and the controls attaining it \cite{W}.
+We take $\lambda,\sigma>0$ and allow all Borel measurable policies. Expectations of nonnegative costs may be infinite. We identify first policies that agree almost surely under the initial law and second policies that agree Lebesgue almost everywhere. Conversely, given $u_1,u_2$, set $f(s)=\sigma s+u_1(\sigma s)$ and $g(z)=-u_2(z)$. These substitutions are inverse on Borel policies, and the costs agree even when infinite, by the pushforward of the standard normal under $s\mapsto\sigma s$. The observation has a strictly positive density for every encoder. We use $\lambda$ for the actual coefficient, often denoted by $k^2$. For $\sigma=0$ the two zero controls give value zero. Our question is to find the global minimum $V$ and the controls attaining it \cite{W}.
 
 For any square-integrable $Y=f(S)$ the best decoder is
 \begin{equation}\label{bayes}
@@ -97,7 +98,9 @@ The search itself needs no optimal decoder. It enumerates a common polynomial, i
 \subsection{Previous results}
 Wu and Verd\'u~\cite{WV} developed the transport formulation and proved that the encoder admits a real analytic left inverse. In our notation $H'$ agrees with the input on attained actions. Our threshold $b$ fills skipped intervals with constants, so it need not be analytic across their endpoints. This distinction is essential in the approximation argument.
 
-Gnecco and Sanguineti~\cite{GS} studied errors of suboptimal strategies. Saldi, Y\"uksel and Linder~\cite[Theorem 12]{SYL} established convergence in cost via finite models. Zhu~\cite[Proposition 4.1 and Remark 5.2]{Zhu} proves that the optimal costs for laws with at most $n$ atoms decrease to $V$ and that weak limit points of exact finite-level minimizers are optimal. Such a limit-point statement leaves a choice of subsequence if there is a tie. Our focus is the description length for a given tolerance, a two-sided certificate for the value, and the selection of a convergent sequence of policies. Lu and Li~\cite[Theorem 1]{LL} report a characterization of the regime of linear optimality. The construction here uses no assumption about which regime contains the parameters.
+Gnecco and Sanguineti~\cite{GS} studied errors of suboptimal strategies. Saldi, Y\"uksel and Linder~\cite[Theorem 12]{SYL} established convergence in cost via finite models. Zhu~\cite[Proposition 4.1 and Remark 5.2]{Zhu} proves that the optimal costs for laws with at most $n$ atoms decrease to $V$ and that weak limit points of exact finite-level minimizers are optimal. Such a limit-point statement leaves a choice of subsequence if there is a tie.
+
+For the benchmark $\sigma=5$, $\lambda=1/25$, Zixuan He~\cite{He1,He2} gives both an effective enclosure of the value and a prescribed attaining pair. In particular, \cite[Theorems 1 and 2]{He2} selects a weak limit of laws on finite grids by retaining subsequences, then uses quantile transport and posterior means. Our selection uses the last entry of a finite path at each depth. Agreement between successive windows yields convergence of the entire sequence of thresholds. This gives a choice at ties and a description of all optimal pairs for every $\lambda,\sigma>0$. Lu and Li~\cite[Theorem 1]{LL} report a characterization of the regime of linear optimality. The construction here uses no assumption about which regime contains the parameters.
 
 \section{The inverse of an optimal encoder}
 
@@ -421,13 +424,14 @@ Limit and exact attainment & \leanref{Paths}{18}{Converges}\\
 \end{tabular}
 \end{center}
 
+The companion file \href{https://github.com/VictorLiwentao/witsenhausen-counterexample/blob/main/verification/Controls.lean}{\texttt{verification/Controls.lean}} checks the passage back to the original state and actions. It integrates over $X\sim N(0,\sigma^2)$ and independent standard normal noise. Its theorem \texttt{optimum\_eq} proves equality of the two infima and \texttt{selected\_controls} proves that the policies in \eqref{controls} from the selected limit attain the original infimum.
+
 Lean proves finiteness before converting the extended value to a real number. The fields \texttt{selected}, \texttt{paths} and \texttt{complete} cover the selected limit, arbitrary paths and all optimizers, respectively. Only \texttt{termination} requires uniqueness.
 
 Each threshold has a representation by rational cuts and polynomials. For every permitted rounding, \leanref{ExactScore}{57}{Score.Exact.listed} equates its executable score with the one in the path theorem. For rational $\lambda,\sigma$ the code also rounds the density constant and minimizes over a supplied complete list. Lean proves that such a list exists and that every such input yields the certificate. On rational arguments it verifies exact evaluation of the finite decoder and encoder error at most $R\,2^{-k}$ after $k$ bisections.
 
 Listing the words and deciding the edge tests remain noncomputable in Lean. The storage bound gives no time guarantee. The faster search proposed in the December 11 draft lies outside this revision.
 
-\clearpage
 \appendix
 \section{Two checks on the cost identities}
 
@@ -457,6 +461,8 @@ In \emph{Proc. IEEE CDC--ECC}, 5732--5737, 2011. \doi{10.1109/CDC.2011.6160829}.
 \bibitem{SYL} N. Saldi, S. Y\"uksel and T. Linder. Finite model approximations and asymptotic optimality of quantized policies in decentralized stochastic control.
 \emph{IEEE Transactions on Automatic Control} 62(5), 2360--2373, 2017. \doi{10.1109/TAC.2016.2613902}.
 \bibitem{Zhu} Q. Zhu. From optimal transport to optimal quantization: A variational study of the Witsenhausen counterexample. Preprint, 2026. \arx{2609.18992v2}.
+\bibitem{He1} Z. He. Effective two-sided bounds and an attaining pair for the scalar Witsenhausen benchmark. Preprint, December 4, 2026. \doi{10.5281/zenodo.24803503}.
+\bibitem{He2} Z. He. Certified value approximation for the scalar Witsenhausen problem. Preprint, December 10, 2026. \doi{10.5281/zenodo.25040082}.
 \bibitem{LL} Y. Lu and T. Li. Linear optimality in the Witsenhausen's counterexample.
 Preprint, 2026. \arx{2610.25853v2}.
 \bibitem{BPR} S. Basu, R. Pollack and M.-F. Roy. \emph{Algorithms in Real Algebraic Geometry}. Second edition, Algorithms and Computation in Mathematics 10, Springer, 2006. \doi{10.1007/3-540-33099-2}.

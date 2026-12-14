@@ -1,6 +1,6 @@
 # Inverse thresholds for Witsenhausen’s counterexample
 
-**Wentao Li and ChatGPT (OpenAI)** · December 11, 2026 · Revised December 12, 2026
+**Wentao Li and ChatGPT (OpenAI)** · December 11, 2026 · Revised December 13, 2026
 
 [Paper (PDF)](paper/witsenhausen.pdf) · [Lean theorem](SolvedProblems/Witsenhausen.lean#L195-L202) · [Proof guide](paper/verification.md) · [LaTeX](paper/witsenhausen.tex) · [Citation](CITATION.cff)
 
@@ -25,6 +25,7 @@ The construction records where the encoder passes a given output level. A jump i
 | What to inspect | Lean source |
 |---|---|
 | The Gaussian law, both controls and the infimum over all measurable policies | [Model](SolvedProblems/WitsenhausenBayes.lean#L14-L20) · [Cost](SolvedProblems/WitsenhausenCost.lean#L12-L19) |
+| Equality of both infima and attainment by the returned controls | [Original two-action formulation](verification/Controls.lean) · [Axioms](verification/controls.txt) |
 | Enclosures for the minimum and a finite pair within $2^{-p}$ | [Certificate](SolvedProblems/WitsenhausenOutput.lean#L28-L44) |
 | Selection at ties and the characterization of every optimum | [Conclusions](SolvedProblems/Witsenhausen.lean#L147-L183) · [Convergence and attainment](SolvedProblems/WitsenhausenPaths.lean#L18-L26) |
 | Uniform result for every admissible listing and parameter approximation | [`value_selection`](SolvedProblems/Witsenhausen.lean#L184-L191) |
@@ -32,6 +33,10 @@ The construction records where the encoder passes a given output level. A jump i
 The proof gives a **limit representation**. A cost tolerance fixes a finite level. At ties there is no claimed bound on when a particular policy choice stabilizes. Lean proves a storage bound for the thresholds.
 
 **Executable scope.** For rational parameters the [verified code](SolvedProblems/WitsenhausenExact.lean#L45-L56) scores and minimizes over a supplied complete list. It evaluates the finite decoder exactly on rational inputs and approximates the encoder by certified bisection. Lean proves that a complete list exists. Its generation and the polynomial sign tests for path edges remain outside the executable code. There is no verified running-time bound.
+
+## Earlier work
+
+Zixuan He’s [December 4](https://doi.org/10.5281/zenodo.24803503) and [December 10](https://doi.org/10.5281/zenodo.25040082) preprints give certified value bounds and a specified attaining pair for the benchmark $\sigma=5$, $\lambda=1/25$. Here the finite path rule selects a convergent sequence for every positive parameter pair. All optimal pairs occur as path limits, up to null sets.
 
 ## Verify
 
@@ -41,6 +46,7 @@ With [elan](https://lean-lang.org/install/) installed, run from the repository r
 lake exe cache get
 lake build
 lake env lean verification/Statement.lean
+lake env lean verification/Controls.lean
 lake env lean verification/Witsenhausen.lean
 LEAN_NUM_THREADS=2 lake env leanchecker SolvedProblems Solution
 ```
@@ -49,6 +55,6 @@ LEAN_NUM_THREADS=2 lake env leanchecker SolvedProblems Solution
 
 ## History
 
-[December 11 manuscript](https://github.com/VictorLiwentao/math/blob/73dcbc6daecd66bd8026f3d012ab3719b6b17dee/docs/research-notes/witsenhausen-counterexample/witsenhausen.pdf) · [Lean source snapshot](https://github.com/VictorLiwentao/math/tree/d5aed056e3a666b7eca6dfe95c570138e0aa367b/lean/SolvedProblems) · [Wentao Li’s research catalogue](https://github.com/VictorLiwentao/math)
+[December 12 paper and Lean proof](https://github.com/VictorLiwentao/witsenhausen-counterexample/tree/f7f1daf22ebe6c677921c6910c137c94a61e05e4) · [December 11 manuscript](https://github.com/VictorLiwentao/math/blob/73dcbc6daecd66bd8026f3d012ab3719b6b17dee/docs/research-notes/witsenhausen-counterexample/witsenhausen.pdf) · [Lean source snapshot](https://github.com/VictorLiwentao/math/tree/d5aed056e3a666b7eca6dfe95c570138e0aa367b/lean/SolvedProblems) · [Wentao Li’s research catalogue](https://github.com/VictorLiwentao/math)
 
-This revision presents the finite decoder on the original grid and separates storage from running time. The faster search proposed in the earlier manuscript is outside this release. The 90 proof modules and the axiom audit are unchanged from the linked Lean snapshot. [Release checksums](SHA256SUMS) · [Apache 2.0 license](LICENSE)
+The December 13 revision adds the original-control theorems and compares the benchmark literature. The December 12 revision presents the finite decoder on the original grid and separates storage from running time. The faster search proposed in the earlier manuscript is outside this release. The 90 proof modules and the axiom audit are unchanged from the linked Lean snapshot. [Release checksums](SHA256SUMS) · [Apache 2.0 license](LICENSE)

@@ -1,5 +1,7 @@
-import SolvedProblems.Witsenhausen
-import Lean.Util.CollectAxioms
+module
+import Solution
+public meta import SolvedProblems.Witsenhausen
+public meta import Lean.Util.CollectAxioms
 
 #print axioms Witsenhausen.estimation_split
 #print axioms Witsenhausen.value_eq_reduced
@@ -109,18 +111,38 @@ open Witsenhausen.Score.Exact in
 open Witsenhausen.Score.Exact in
 #guard cellQ 2 0 [1] [1] 0 == boundary 2 0 1 - boundary 2 0 0
 
--- Include generated declarations and private proofs in all the proof modules.
+-- The six theorems of Challenge.lean.
+#print axioms WitsenhausenProblem.construction_exists
+#print axioms WitsenhausenProblem.minimum_cost
+#print axioms WitsenhausenProblem.near_optimal_controls
+#print axioms WitsenhausenProblem.selected_controls_optimal
+#print axioms WitsenhausenProblem.infinite_path_optimal
+#print axioms WitsenhausenProblem.optimal_controls_iff
+
+-- Include generated declarations and private proofs in all the proof modules. The
+-- modules are loaded afresh because an import from a module hides private declarations.
+-- One walk visits everything that these declarations use, down to Lean core.
 open Lean in
 run_cmd do
-  let env ← getEnv
+  let env ← importModules #[{module := `Solution}] {}
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
-  let mut checked : Nat := 0
+  let mut todo : Array Name := #[]
   for modName in env.header.moduleNames, data in env.header.moduleData do
-    if modName.toString.startsWith "SolvedProblems.Witsenhausen" then
-      for name in data.constNames do
-        for ax in ← collectAxioms name do
-          unless allowed.contains ax do
-            throwError "{name} uses unexpected axiom {ax}"
-        checked := checked + 1
+    if modName == `Solution || modName.toString.startsWith "SolvedProblems.Witsenhausen" then
+      todo := todo ++ data.constNames
+  let checked := todo.size
   unless checked > 0 do throwError "No proof declarations found"
+  let mut seen : Std.HashSet Name := {}
+  while !todo.isEmpty do
+    let name := todo.back!
+    todo := todo.pop
+    if seen.contains name then continue
+    seen := seen.insert name
+    let some info := env.find? name | throwError "Missing declaration {name}"
+    if let .axiomInfo _ := info then
+      unless allowed.contains name do throwError "Unexpected axiom {name}"
+    todo := todo ++ info.type.getUsedConstants
+    if let some value := info.value? (allowOpaque := true) then
+      todo := todo ++ value.getUsedConstants
+    if let .inductInfo ind := info then todo := todo ++ ind.ctors.toArray
   logInfo m!"Checked axiom dependencies of {checked} declarations"

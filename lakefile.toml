@@ -11,4 +11,7 @@ rev = "v4.35.0"
 name = "SolvedProblems"
 
 [[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
 name = "Solution"

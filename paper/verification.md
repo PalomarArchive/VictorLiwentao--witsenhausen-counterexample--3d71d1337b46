@@ -1,6 +1,6 @@
 # From the scalar Gaussian problem to the Lean theorem
 
-[Paper](witsenhausen.pdf) · [Public import](../Solution.lean) · [Statement checks](../verification/Statement.lean) · [Axiom report](../verification/axioms.txt)
+[Paper](witsenhausen.pdf) · [Self-contained statement](../Challenge.lean) · [Proofs of the statement](../Solution.lean) · [Statement checks](../verification/Statement.lean) · [Axiom report](../verification/axioms.txt)
 
 ## The model
 
@@ -17,7 +17,20 @@ $$
 
 ### Translating the minimizer back to actions
 
-[Controls.lean](../verification/Controls.lean) imports the public solution and defines the cost directly on a state of variance $\sigma^2$ and an independent unit Gaussian. The substitutions preserve the cost even for policies with infinite expected loss. The inequalities between infima follow by applying one substitution in each direction. The proof of **selected_controls** then uses the actual limit of the selected finite paths. Its hypotheses are only positivity of the two parameters. This file is checked separately from the 90 library modules. [Axiom output for the four additional theorems](../verification/controls.txt).
+[WitsenhausenControls](../SolvedProblems/WitsenhausenControls.lean) defines the cost directly on a state of variance $\sigma^2$ and an independent unit Gaussian. The substitutions preserve the cost even for policies with infinite expected loss. The inequalities between infima follow by applying one substitution in each direction. The proof of **selected_controls** then uses the actual limit of the selected finite paths. Its hypotheses are only positivity of the two parameters. [Axiom output for the four theorems](../verification/controls.txt).
+
+### The self-contained statement
+
+[Challenge.lean](../Challenge.lean) imports only Mathlib. It states the results for the two original controls and contains every definition that they use, in the namespace `WitsenhausenProblem`. [WitsenhausenStatement](../SolvedProblems/WitsenhausenStatement.lean) repeats these definitions for the proofs. [WitsenhausenOptima](../SolvedProblems/WitsenhausenOptima.lean) proves that they agree with the definitions of the library, then derives the six theorems from `value_selection`.
+
+| Theorem in Challenge.lean | Content |
+|---|---|
+| `construction_exists` | A box, parameter approximations and a complete list exist for all $\lambda,\sigma>0$. |
+| `minimum_cost` | The minimum is finite, with the two-sided bound and the limit of the least scores. |
+| `near_optimal_controls` | A threshold of least score gives Borel controls with excess cost at most $2^{-(n+1)^2}$ at Lean level $n$. |
+| `selected_controls_optimal` | The first paths converge and their limit gives an optimal pair. Uniqueness is not assumed. |
+| `infinite_path_optimal` | Every infinite path gives an optimal pair. |
+| `optimal_controls_iff` | A Borel pair is optimal exactly when it comes from an infinite path, up to null sets. |
 
 ## What is quantified
 
@@ -50,7 +63,7 @@ Names below are in the `Witsenhausen` namespace. The paper and Lean occasionally
 
 For rational parameters, [`runScore`](../SolvedProblems/WitsenhausenExactSearch.lean#L24) includes a [rational approximation of the density constant](../SolvedProblems/WitsenhausenExactNormalizer.lean#L17). [`searchQ`](../SolvedProblems/WitsenhausenExactSearch.lean#L60-L72) minimizes over a nonempty list. Its guarantee requires that each input be ordered and admissible and that every admissible threshold be represented. [`rational_output`](../SolvedProblems/WitsenhausenExact.lean#L45-L56) proves existence of such lists, then a certificate for **every** such input. On rational arguments [`encoderQ`](../SolvedProblems/WitsenhausenExactEncoder.lean#L48-L52) has error at most $R/2^k$ after $k$ bisections and [`decoderQ`](../SolvedProblems/WitsenhausenExactCells.lean#L19) evaluates the finite decoder exactly. These evaluations concern the finite pair, distinct from the optimal limiting pair.
 
-[Six executable tests](../verification/Witsenhausen.lean#L97-L110) exercise polynomial integration, right-sided cuts, encoder bisection, piecewise integration, the density constant and a single geometric cell. They do not enumerate a whole level.
+[Six executable tests](../verification/Witsenhausen.lean#L99-L112) exercise polynomial integration, right-sided cuts, encoder bisection, piecewise integration, the density constant and a single geometric cell. They do not enumerate a whole level.
 
 ## Ties and scope
 
@@ -62,7 +75,7 @@ At depth $m$ the rule uses the **last word** of the lexicographically first leng
 
 ## Earlier benchmark results
 
-Zixuan He’s [December 4](https://doi.org/10.5281/zenodo.24803503) and [December 10](https://doi.org/10.5281/zenodo.25040082) preprints give certified value bounds and a specified attaining pair for the benchmark $\sigma=5$, $\lambda=1/25$. Here the finite path rule selects a convergent sequence for every positive parameter pair. All optimal pairs occur as path limits, up to null sets.
+Zixuan He’s [December 4](https://doi.org/10.5281/zenodo.24803503) and [December 10](https://doi.org/10.5281/zenodo.25040082) preprints give certified value bounds and a specified attaining pair for the benchmark $\sigma=5$, $\lambda=1/25$. Here the finite path rule selects a convergent sequence for every positive parameter pair. All optimal pairs occur as path limits, up to null sets. Zenodo no longer serves these two records. The [README](../README.md#earlier-and-concurrent-work) lists other work from the same period.
 
 ## Reproduction
 
@@ -77,16 +90,15 @@ lake env lean verification/Witsenhausen.lean
 LEAN_NUM_THREADS=2 lake env leanchecker SolvedProblems Solution
 ```
 
-The [toolchain](../lean-toolchain) is Lean 4.35.0. The [manifest](../lake-manifest.json) pins [Mathlib](https://github.com/leanprover-community/mathlib4/commit/56a005855ea17e0b0958f73ec801ae140b0a1679) and the transitive dependencies. The build imports all 90 proof modules. The [public-interface tests](../verification/Statement.lean) check the cost and the policy space by definitional equality, then check the result types for arbitrary inputs. The [audit](../verification/Witsenhausen.lean) prints the axioms of the principal theorems and inspects every declaration in the proof modules, including generated and private declarations. It permits only `propext`, `Classical.choice` and `Quot.sound`. The [recorded run](../verification/axioms.txt) inspected 1,421 declarations. The last command replays all project modules and the public import against their compiled dependencies. To replay all imports including Mathlib from an empty environment, the optional command is `lake env leanchecker --fresh Solution`.
+The [toolchain](../lean-toolchain) is Lean 4.35.0. The [manifest](../lake-manifest.json) pins [Mathlib](https://github.com/leanprover-community/mathlib4/commit/56a005855ea17e0b0958f73ec801ae140b0a1679) and the transitive dependencies. The build imports all 93 proof modules. The [public-interface tests](../verification/Statement.lean) check the cost and the policy space by definitional equality, then check the result types for arbitrary inputs. The [audit](../verification/Witsenhausen.lean) prints the axioms of the principal theorems and inspects every declaration in the proof modules, including generated and private declarations. It then visits everything that these declarations use. It permits only `propext`, `Classical.choice` and `Quot.sound`. The [recorded run](../verification/axioms.txt) started from 1,603 declarations. The last command replays all project modules and the public import against their compiled dependencies. To replay all imports including Mathlib from an empty environment, the optional command is `lake env leanchecker --fresh Solution`.
 
-To replay the four original-action theorems separately, run
+The original-action theorems are part of the library, so the same command replays them. To compare the output of their audit, run
 
 ```sh
-mkdir -p .lake/build/lib/lean/verification
-lake env lean -o .lake/build/lib/lean/verification/Controls.olean verification/Controls.lean > .lake/controls.txt
-cmp verification/controls.txt .lake/controls.txt
-LEAN_NUM_THREADS=2 lake env leanchecker -v verification.Controls
+lake env lean verification/Controls.lean | cmp - verification/controls.txt
 ```
+
+The comparison of [Challenge.lean](../Challenge.lean) with [Solution.lean](../Solution.lean) needs Linux. Run `lake comparator --config comparator.json`.
 
 The [example calculations](../verification/check.py) use Python 3.12 and mpmath 1.3.0. They compare inverse integrals with direct calculations and include a delayed prefix change. They exercise specific identities independently of the global proof. The paper uses pdfLaTeX with the AMS, Latin Modern, microtype, mathtools, booktabs, geometry, TikZ and hyperref packages.
 

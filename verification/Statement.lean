@@ -1,3 +1,4 @@
+module
 import Solution
 
 /-! Regression tests for the public statement. These type checks re-use the

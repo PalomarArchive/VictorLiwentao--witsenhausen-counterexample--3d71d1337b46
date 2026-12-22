@@ -1,0 +1,191 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: The minimum cost and all optimal controls in Witsenhausen's counterexample
+  description: >-
+    Witsenhausen's two-controller problem asks for the least expected cost of two
+    controls with different information about a Gaussian state. For every positive
+    weight and initial standard deviation, this formalization gives the minimum cost
+    as a limit of rational scores with an explicit two-sided error bound. It gives
+    nearly optimal controls at every finite level, selects one globally optimal pair
+    as a limit of finite choices, also at ties, and characterizes all optimal pairs of
+    Borel controls up to null sets. The result is a limit representation, not a closed form.
+  authors: [Wentao Li]
+  responsible_maintainers: [Wentao Li]
+  license: Apache-2.0
+
+classification:
+  arxiv: [math.OC, eess.SY]
+  msc2020: [93E20, 93A14, 49J55]
+
+sources:
+  - title: Inverse thresholds for Witsenhausen's counterexample
+    authors: [Wentao Li, ChatGPT (OpenAI)]
+    type: paper
+    relationship: formalizes
+    location: https://github.com/VictorLiwentao/witsenhausen-counterexample/blob/dec06ee30c4fd47e7fa9406110083f1748aea2f0/paper/witsenhausen.pdf
+    author_endorsement: participated
+    note: >-
+      Unrefereed manuscript dated December 11, 2026 and revised December 13, 2026.
+      Theorem 1.1 and Section 5 state the results compared here.
+  - title: A Counterexample in Stochastic Optimum Control
+    authors: [H. S. Witsenhausen]
+    type: paper
+    relationship: background
+    id: "doi:10.1137/0306011"
+    location: https://doi.org/10.1137/0306011
+    note: Introduces the problem and proves that optimal controls exist and that linear controls need not be optimal.
+  - title: "Witsenhausen's counterexample: A view from optimal transport theory"
+    authors: [Yihong Wu, Sergio Verdú]
+    type: paper
+    relationship: background
+    id: "doi:10.1109/CDC.2011.6160829"
+    location: https://doi.org/10.1109/CDC.2011.6160829
+    note: Studies the first control as a transport map.
+  - title: Finite Model Approximations and Asymptotic Optimality of Quantized Policies in Decentralized Stochastic Control
+    authors: [Naci Saldi, Serdar Yüksel, Tamás Linder]
+    type: paper
+    relationship: background
+    id: "doi:10.1109/TAC.2016.2613902"
+    location: https://doi.org/10.1109/TAC.2016.2613902
+    note: Earlier approximation of optimal costs by finite models.
+  - title: Effective two-sided bounds and an attaining pair for the scalar Witsenhausen benchmark
+    authors: [Zixuan He]
+    type: paper
+    relationship: background
+    id: "doi:10.5281/zenodo.24803503"
+    location: https://doi.org/10.5281/zenodo.24803503
+    note: >-
+      Preprint of December 4, 2026 on the benchmark with standard deviation 5 and weight 1/25.
+      Zenodo no longer serves the record. Its DataCite metadata remain available.
+  - title: Certified value approximation for the scalar Witsenhausen problem
+    authors: [Zixuan He]
+    type: paper
+    relationship: background
+    id: "doi:10.5281/zenodo.25040082"
+    location: https://doi.org/10.5281/zenodo.25040082
+    note: >-
+      Preprint of December 10, 2026. Zenodo no longer serves the record. Its DataCite
+      metadata remain available.
+  - title: Optimal Transport, Signaling Structure and Global Bounds for Witsenhausen's Counterexample
+    type: paper
+    relationship: background
+    id: "arXiv:2612.29310"
+    location: https://arxiv.org/abs/2612.29310
+    note: Concurrent work with global bounds for the benchmark.
+
+related_formalizations:
+  - id: https://github.com/VictorLiwentao/math/tree/d5aed056e3a666b7eca6dfe95c570138e0aa367b/lean/SolvedProblems
+    relationship: builds-on
+    note: The 90 proof modules of this snapshot are included without changes.
+  - id: https://github.com/jshunia/autoresearch/tree/92bc83aa2101a38cd76e77697200c143455795a7/ProofAtlas-422/lean
+    relationship: independent
+    note: >-
+      Joseph M. Shunia, Rational menus and optimal policies for Witsenhausen's
+      counterexample, December 12, 2026. A formalization of the value and of optimal
+      controls for all positive weights.
+  - id: https://github.com/kzhang66/kzhang66.github.io/tree/f0e003c66effc42237cb3acd7bde676f989f5a29/assets/Lean
+    relationship: independent
+    note: >-
+      Kaiqing Zhang, A Constructive Solution to Witsenhausen's Counterexample,
+      doi:10.5281/zenodo.25402366. Constructs optimal laws and characterizes all optimal
+      pairs for positive parameters.
+  - id: https://github.com/dgaz52/witsenhausen
+    relationship: independent
+    note: >-
+      David Ganz, Optimal strategies and exact costs in Witsenhausen's counterexample,
+      December 20, 2026. Includes an executable solver for rational parameters, which this
+      repository does not have, and a classification of the optima. It cites the manuscript
+      formalized here.
+  - id: https://github.com/Aram-Valafar/witsenhausen-counterexample
+    relationship: independent
+    note: >-
+      Aram Valafar, Global Optimality in Witsenhausen's Counterexample at the Canonical
+      Benchmark, December 20, 2026. Treats uniqueness and numerical values at the benchmark.
+
+status:
+  scope: >-
+    The six compared theorems cover all real weights and initial standard deviations that
+    are positive, with controls ranging over all Borel functions. They state existence of
+    the construction, the minimum cost with its error bound, nearly optimal controls from
+    one level, optimality of the selected pair, optimality of every infinite path, and the
+    characterization of all optimal pairs. Zero standard deviation is excluded. There is no
+    closed form. The finite list at each level is specified exactly and proved to exist, but
+    no program that generates it or decides the link between two thresholds is given, and
+    there is no running-time bound. At ties there is no bound on the level at which the
+    selected path stabilizes. The library also proves results on storage size, exact
+    evaluation of scores for rational parameters and a stopping test under uniqueness. Those
+    are outside the comparison.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      framework: ChatGPT (OpenAI)
+      tool_setup: Lean 4.35.0, Mathlib, Lake and the Lean kernel replay tool leanchecker.
+      prompting_notes: Wentao Li requested a solution of the problem for all parameters and a Lean formalization.
+    - method: agent
+      models: [Claude Opus 5.6]
+      framework: Claude Code
+      tool_setup: Lean 4.35.0, Mathlib, Lake Comparator, leanchecker and the Palomar preflight workflow.
+      prompting_notes: >-
+        Wentao Li requested a Palomar package that covers the full theorem and preserves the
+        existing proofs. The agent wrote the Challenge statement, the proofs that connect it
+        to the existing library, and this metadata.
+  notes: >-
+    The manuscript credits Wentao Li and ChatGPT (OpenAI). AI agents wrote the proofs and the
+    Lean code under the direction of Wentao Li.
+
+fidelity:
+  divergences: >-
+    The compared statements use the two original controls. The manuscript uses the state after
+    the first action and the negative of the second control. Lean proves that the two forms
+    have the same cost and the same infimum. Level n in Lean is level n + 1 in the manuscript.
+    The manuscript obtains existence of an optimum by monotone rearrangement, while Lean takes
+    a limit of monotone best responses. The finite lists and the parameter approximations are
+    arbitrary inputs that satisfy stated conditions, and a separate theorem proves that they
+    exist for all positive parameters.
+
+review:
+  status: self-assessed
+  notes: >-
+    The statement was compared with Theorem 1.1 and Section 5 of the manuscript. The axiom
+    audit visits every declaration of the proof modules, including private ones, and all of
+    their dependencies. The compiled modules were replayed with leanchecker. No independent
+    mathematician has reviewed the manuscript or the formalization.
+
+alignment:
+  namespace: WitsenhausenProblem
+  statements:
+    - source: Section 1.2 (the box), Section 3.1 (the list) and Section 4 (the approximations)
+      lean: WitsenhausenProblem.construction_exists
+      module: Solution
+      status: proved
+      note: Shows that the hypotheses of the other theorems can be met for all positive parameters.
+    - source: Theorem 1.1, value
+      lean: WitsenhausenProblem.minimum_cost
+      module: Solution
+      status: proved
+      note: The least score is taken over the set of all admissible thresholds, which is proved finite.
+    - source: Section 5.1, finite policies
+      lean: WitsenhausenProblem.near_optimal_controls
+      module: Solution
+      status: proved
+      note: Stated with the fixed accuracy 2^(-(n+1)^2) at level n.
+    - source: Theorem 1.1, selection
+      lean: WitsenhausenProblem.selected_controls_optimal
+      module: Solution
+      status: proved
+      note: The rule takes the last entry of the lexicographically first path at each depth. Uniqueness is not assumed.
+    - source: Proposition 5.1, infinite paths
+      lean: WitsenhausenProblem.infinite_path_optimal
+      module: Solution
+      status: proved
+    - source: Proposition 5.1, all optimal pairs
+      lean: WitsenhausenProblem.optimal_controls_iff
+      module: Solution
+      status: proved
+      note: Equality holds almost everywhere for the initial law and for Lebesgue measure respectively.

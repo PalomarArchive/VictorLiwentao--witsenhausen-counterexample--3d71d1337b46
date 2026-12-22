@@ -90,4 +90,10 @@
 'Witsenhausen.observation_law' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Witsenhausen.integrate_mass_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Witsenhausen.integrated_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
-Checked axiom dependencies of 1421 declarations
+'WitsenhausenProblem.construction_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WitsenhausenProblem.minimum_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WitsenhausenProblem.near_optimal_controls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WitsenhausenProblem.selected_controls_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WitsenhausenProblem.infinite_path_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WitsenhausenProblem.optimal_controls_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked axiom dependencies of 1603 declarations
